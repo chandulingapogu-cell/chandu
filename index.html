@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>XSS Playground | Security Training Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#131e30;--line:#30415b;--text:#e8eef8;--muted:#aebed2;--accent:#64d9bc;--warning:#ffcd79}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,sans-serif}main,header,footer{max-width:1050px;margin:auto;padding:24px}header{padding-top:48px;padding-bottom:8px}h1{font-size:clamp(32px,5vw,52px);line-height:1.1;margin:12px 0}h2{font-size:23px;margin:0 0 8px}p{margin:8px 0 16px;color:var(--muted)}.tag{color:var(--accent);font:700 13px monospace;letter-spacing:2px}.warning{border:1px solid #88622d;background:#292218;color:var(--warning);border-radius:12px;padding:16px;margin:20px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:18px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;min-width:0}.wide{grid-column:1/-1}.pill{font-size:12px;color:var(--warning);font-weight:700;letter-spacing:1px}.safe{color:var(--accent)}label{display:block;font-weight:600;margin:12px 0 6px}input,textarea{width:100%;padding:12px;background:#0b1220;color:var(--text);border:1px solid var(--line);border-radius:8px;font:inherit}textarea{min-height:90px;resize:vertical}button{background:var(--accent);border:0;color:#071c18;padding:10px 16px;font:700 14px system-ui;border-radius:8px;cursor:pointer;margin:10px 6px 8px 0}button.secondary{background:transparent;color:var(--text);border:1px solid var(--line)}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.output{border:1px dashed var(--line);background:#0b1220;border-radius:8px;min-height:56px;padding:13px;overflow-wrap:anywhere}.output img{max-width:100%}code,pre{font-family:ui-monospace,Consolas,monospace}pre{background:#0b1220;border:1px solid var(--line);padding:12px;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere;color:#c1e6d9;font-size:13px}details{margin-top:14px;color:var(--muted)}summary{cursor:pointer;color:var(--text)}footer{color:var(--muted);font-size:13px}a{color:var(--accent)}
+</style>
+</head>
+<body>
+<header><div class="tag">SECURITY TRAINING / 01</div><h1>XSS Playground</h1><p>A deliberately insecure, browser-only website for learning cross-site scripting.</p><div class="warning"><strong>Training environment only.</strong> Do not enter passwords or personal data. Test only this lab or systems you have permission to test. If publishing, use an isolated disposable origin with no sensitive apps or data.</div></header>
+<main class="grid">
+<section class="panel"><div class="pill">01 / VULNERABLE</div><h2>Live search</h2><p>User input is inserted into the page as HTML. Try normal text, then an HTML tag, then the practice payload below.</p><form id="searchForm"><label for="searchInput">Search query</label><input id="searchInput" placeholder="Search for a product" autocomplete="off"><button type="submit">Search</button><button type="button" class="secondary" id="searchClear">Clear</button></form><label for="searchResult">Search result</label><div class="output" id="searchResult">No search yet.</div><details><summary>View the vulnerable code</summary><pre>searchResult.innerHTML = "Results for: " + searchInput.value;</pre></details></section>
+<section class="panel"><div class="pill">02 / VULNERABLE</div><h2>URL-based greeting</h2><p>The page reads a name from the URL query string and renders it as HTML. This is a client-side, reflected-style DOM XSS example, not server-side reflected XSS.</p><form id="urlForm"><label for="nameInput">Name in URL</label><input id="nameInput" placeholder="Enter a name or test payload" autocomplete="off"><button type="submit">Open greeting URL</button><button type="button" class="secondary" id="urlClear">Reset URL</button></form><label for="greetingResult">Greeting</label><div class="output" id="greetingResult">Hello, visitor!</div><details><summary>View the vulnerable code</summary><pre>const name = new URLSearchParams(location.search).get("name");
+greetingResult.innerHTML = "Hello, " + name + "!";</pre></details></section>
+<section class="panel"><div class="pill">03 / VULNERABLE</div><h2>Persistent comment</h2><p>A comment is saved in this browser's localStorage and rendered unsafely, including after a reload. Nothing is sent to a server or shared with other visitors.</p><form id="commentForm"><label for="commentInput">Comment</label><textarea id="commentInput" placeholder="Write a comment"></textarea><button type="submit">Save comment</button><button type="button" class="secondary" id="commentClear">Delete saved comment</button></form><label for="commentResult">Saved comment</label><div class="output" id="commentResult">No comment saved.</div><details><summary>View the vulnerable code</summary><pre>localStorage.setItem(KEY, commentInput.value);
+commentResult.innerHTML = localStorage.getItem(KEY);</pre></details></section>
+<section class="panel"><div class="pill safe">04 / SECURE COMPARISON</div><h2>Safe text rendering</h2><p>This example uses textContent rather than innerHTML. The same input is displayed as literal text instead of being interpreted as markup.</p><form id="safeForm"><label for="safeInput">Test input</label><textarea id="safeInput" placeholder="Paste the same payload here"></textarea><button type="submit">Render safely</button><button type="button" class="secondary" id="safeClear">Clear</button></form><label for="safeResult">Safe output</label><div class="output" id="safeResult">No input yet.</div><details><summary>View the secure code</summary><pre>safeResult.textContent = safeInput.value;</pre></details></section>
+<section class="panel wide"><div class="pill safe">PRACTICE / BEGINNER</div><h2>Test inputs</h2><p>Try these in the vulnerable and secure forms. The alert only demonstrates that JavaScript executed; it does not collect or send data.</p><pre id="htmlPayload">&lt;b&gt;HTML injection test&lt;/b&gt;</pre><button class="secondary" type="button" id="copyHtml">Copy HTML test</button><pre id="xssPayload">&lt;img src="data:," onerror="alert('XSS detected')"&gt;</pre><button class="secondary" type="button" id="copyXss">Copy XSS test</button><span id="copyStatus" role="status"></span><p>Expected: the vulnerable fields render HTML and show an alert for the XSS test. The secure field shows the exact text without executing it. The persistent comment may show an alert again on reload until deleted.</p><p>Recovery: open the same page with <code>?reset=1</code> (replacing other query parameters) to clear the saved comment and URL before vulnerable content is rendered.</p></section>
+</main>
+<footer>Educational lab &middot; No backend, accounts, analytics or external dependencies. <a href="https://owasp.org/www-community/attacks/xss/">OWASP XSS overview</a></footer>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const KEY = 'training-xss-playground-comment-v1';
+const params = new URLSearchParams(location.search);
+function readComment(){try{return localStorage.getItem(KEY);}catch(e){return null;}}
+function clearComment(){try{localStorage.removeItem(KEY);}catch(e){/* Storage may be disabled. */}}
+function cleanUrl(){history.replaceState(null,'',location.pathname);}
+// Recovery path deliberately runs before reading or rendering saved input.
+if(params.get('reset') === '1'){clearComment();cleanUrl();params.delete('name');}
+// LAB 1: Deliberately unsafe HTML sink.
+$('searchForm').addEventListener('submit',e=>{e.preventDefault();$('searchResult').innerHTML='Results for: '+$('searchInput').value;});
+$('searchClear').addEventListener('click',()=>{$('searchInput').value='';$('searchResult').textContent='No search yet.';});
+// LAB 2: Untrusted URL data flows into a deliberately unsafe HTML sink.
+const name = params.get('name');
+if(name!==null){$('nameInput').value=name;$('greetingResult').innerHTML='Hello, '+name+'!';}
+$('urlForm').addEventListener('submit',e=>{e.preventDefault();const url=new URL(location.href);url.search='';url.hash='';url.searchParams.set('name',$('nameInput').value);location.assign(url.href);});
+$('urlClear').addEventListener('click',()=>{cleanUrl();$('nameInput').value='';$('greetingResult').textContent='Hello, visitor!';});
+// LAB 3: Browser-local persistent XSS. This is not server-side stored XSS.
+const saved=readComment();
+if(saved!==null){$('commentResult').innerHTML=saved;}
+$('commentForm').addEventListener('submit',e=>{e.preventDefault();const value=$('commentInput').value;try{localStorage.setItem(KEY,value);}catch(err){alert('Browser storage is unavailable; persistence will not work.');}$('commentResult').innerHTML=value;$('commentInput').value='';});
+$('commentClear').addEventListener('click',()=>{clearComment();$('commentInput').value='';$('commentResult').textContent='No comment saved.';});
+// LAB 4: Safe text sink. No interpretation of input as HTML.
+$('safeForm').addEventListener('submit',e=>{e.preventDefault();$('safeResult').textContent=$('safeInput').value;});
+$('safeClear').addEventListener('click',()=>{$('safeInput').value='';$('safeResult').textContent='No input yet.';});
+async function copy(id){try{await navigator.clipboard.writeText($(id).textContent);$('copyStatus').textContent='Copied.';}catch(e){$('copyStatus').textContent='Select the payload text and copy it manually.';}}
+$('copyHtml').addEventListener('click',()=>copy('htmlPayload'));
+$('copyXss').addEventListener('click',()=>copy('xssPayload'));
+</script>
+</body>
+</html>
